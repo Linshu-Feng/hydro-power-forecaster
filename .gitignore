@@ -1,0 +1,22 @@
+# Ignore Cache in Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Ignore virtual environment
+.venv/
+venv/
+env/
+
+# Do not upload RAW or PROCEEDED DATA
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+
+# Ignore Systematic file
+.DS_Store
+
+# 忽略 IDE 配置
+.vscode/
+.idea/
