@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hydro-forecast"
+version = "0.1.0"
+description = "Nordic Pool hydropower inflow proxies from ERA5 and HydroBASINS"
+requires-python = ">=3.9"
+dependencies = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
