@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import AbstractSet, Optional
 
 import geopandas as gpd
 import pandas as pd
-from shapely.geometry import Point
+from shapely.geometry import Point, box
 
-from hydro_forecast.config import DEFAULT_HYBAS_LEVEL, HYBAS_DIR
+from hydro_forecast.config import DEFAULT_HYBAS_LEVEL, HYBAS_DIR, NORD_POOL_COUNTRIES
 
 
 def hybas_shapefile_path(level: int = DEFAULT_HYBAS_LEVEL) -> Path:
@@ -63,6 +64,34 @@ def spatial_join_basins(
         joined = joined.sort_values("SUB_AREA", ascending=False)
     joined = joined.drop_duplicates(subset=[id_col], keep="first")
     return joined
+
+
+def hybas_intersecting_nord_pool_plants(
+    plants: pd.DataFrame,
+    *,
+    country_codes: Optional[AbstractSet[str]] = None,
+    level: int = DEFAULT_HYBAS_LEVEL,
+    pad_deg: float = 0.25,
+) -> gpd.GeoDataFrame:
+    """
+    HydroBASINS polygons that intersect a padded bounding box of plants in Nord Pool (or
+    given) countries.
+
+    Without admin boundaries, this uses the lon/lat footprint of those plants plus
+    ``pad_deg`` on each side, then keeps every basin polygon that intersects that box
+    (including basins with no plant).
+    """
+    cc = frozenset(country_codes) if country_codes is not None else NORD_POOL_COUNTRIES
+    sub = plants.loc[plants["country_code"].isin(cc), ["lon", "lat"]].dropna()
+    if sub.empty:
+        raise ValueError("No plants in the selected country codes")
+    minx = float(sub["lon"].min())
+    miny = float(sub["lat"].min())
+    maxx = float(sub["lon"].max())
+    maxy = float(sub["lat"].max())
+    region = box(minx - pad_deg, miny - pad_deg, maxx + pad_deg, maxy + pad_deg)
+    hb = load_hybas_gdf(level)
+    return hb[hb.intersects(region)].copy()
 
 
 def basin_adjacency_next_down(level: int = DEFAULT_HYBAS_LEVEL) -> pd.DataFrame:
