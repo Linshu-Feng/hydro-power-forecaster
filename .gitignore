@@ -8,11 +8,9 @@ __pycache__/
 venv/
 env/
 
-# Do not upload RAW or PROCEEDED DATA
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
+# Do not upload anything under data/
+data/**
+!data/
 
 # Ignore Systematic file
 .DS_Store
